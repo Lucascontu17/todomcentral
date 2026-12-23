@@ -7,6 +7,8 @@ import SettingsPage from './pages/SettingsPage'
 import ReportsPage from './pages/ReportsPage'
 import TicketsPage from './pages/TicketsPage'
 import GestoriaPage from './pages/GestoriaPage'
+import SettlementsPage from './pages/SettlementsPage'
+import LogsPage from './pages/LogsPage'
 
 function AdminGuard() {
   const { isAdmin } = useAuth()
@@ -26,6 +28,8 @@ export default function App() {
             <Route path="/reports" element={<ReportsPage />} />
             <Route path="/tickets" element={<TicketsPage />} />
             <Route path="/gestoria" element={<GestoriaPage />} />
+            <Route path="/settlements" element={<SettlementsPage />} />
+            <Route path="/logs" element={<LogsPage />} />
           </Route>
         </Routes>
       </BrowserRouter>
