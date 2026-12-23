@@ -1,9 +1,7 @@
 import { createContext, useCallback, useContext, useState, type ReactNode } from 'react'
-import { api, type AdminUser } from '@/api'
+import { api, isMockMode, type AdminUser } from '@/api'
 import { setToken } from './token'
 import { createMockToken, generateMockClerkId } from './mock'
-
-const isMock = import.meta.env.VITE_API_MODE === 'mock'
 
 interface AuthContextValue {
   user: AdminUser | null
@@ -22,7 +20,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const token = createMockToken({ clerkId, email: 'admin@todomovil.com', firstName: 'Admin', lastName: 'Central' })
     setToken(token)
 
-    if (isMock) {
+    if (isMockMode) {
       const admin: AdminUser = { id: clerkId, email: 'admin@todomovil.com', fullName: 'Admin Central', role: 'admin' }
       setUser(admin)
       return admin

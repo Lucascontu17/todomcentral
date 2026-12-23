@@ -9,6 +9,7 @@ import { mockApi } from './mock'
  */
 const mode = import.meta.env.VITE_API_MODE ?? 'mock'
 
-export const api: CentralApi = mode === 'mock' ? mockApi : httpApi
+export const isMockMode = mode !== 'live'
+export const api: CentralApi = isMockMode ? mockApi : httpApi
 
 export * from './types'
