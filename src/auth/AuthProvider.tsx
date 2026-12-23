@@ -1,47 +1,39 @@
-import { createContext, useCallback, useContext, useState, type ReactNode } from 'react'
-import { api, isMockMode, type AdminUser } from '@/api'
-import { setToken } from './token'
-import { createMockToken, generateMockClerkId } from './mock'
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
+import { useAuth as useClerkAuth } from '@clerk/clerk-react'
+import { api, type AdminUser } from '@/api'
 
 interface AuthContextValue {
   user: AdminUser | null
   isAdmin: boolean
-  signIn: () => Promise<AdminUser>
   signOut: () => void
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const { isSignedIn, isLoaded, signOut: clerkSignOut } = useClerkAuth()
   const [user, setUser] = useState<AdminUser | null>(null)
 
-  const signIn = useCallback(async () => {
-    const clerkId = generateMockClerkId()
-    const token = createMockToken({ clerkId, email: 'admin@todomovil.com', firstName: 'Admin', lastName: 'Central' })
-    setToken(token)
-
-    if (isMockMode) {
-      const admin: AdminUser = { id: clerkId, email: 'admin@todomovil.com', fullName: 'Admin Central', role: 'admin' }
-      setUser(admin)
-      return admin
+  useEffect(() => {
+    if (!isLoaded) return
+    if (!isSignedIn) {
+      setUser(null)
+      return
     }
-
-    const me = await api.getMe()
-    if (me.role !== 'admin') throw new Error('No tenés permisos de administrador')
-    setUser(me)
-    return me
-  }, [])
+    api
+      .getMe()
+      .then(setUser)
+      .catch(() => setUser(null))
+  }, [isSignedIn, isLoaded])
 
   const signOut = useCallback(() => {
-    setToken(null)
+    clerkSignOut()
     setUser(null)
-  }, [])
+  }, [clerkSignOut])
 
-  return (
-    <AuthContext.Provider value={{ user, isAdmin: !!user && user.role === 'admin', signIn, signOut }}>
-      {children}
-    </AuthContext.Provider>
-  )
+  const isAdmin = !!user && user.role === 'admin'
+
+  return <AuthContext.Provider value={{ user, isAdmin, signOut }}>{children}</AuthContext.Provider>
 }
 
 export function useAuth() {
