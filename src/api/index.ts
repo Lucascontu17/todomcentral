@@ -2,7 +2,12 @@ import type { CentralApi } from './types'
 import { httpApi } from './http'
 import { mockApi } from './mock'
 
-const mode = import.meta.env.VITE_API_MODE ?? 'live'
+/**
+ * Selector de fuente de datos:
+ *   Por defecto -> 'mock' (datos en memoria, sin API, auto-contenido).
+ *   VITE_API_MODE=live -> consume la API (todomAPI) por HTTP.
+ */
+const mode = import.meta.env.VITE_API_MODE ?? 'mock'
 
 export const api: CentralApi = mode === 'mock' ? mockApi : httpApi
 
