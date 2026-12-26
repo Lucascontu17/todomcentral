@@ -3,31 +3,41 @@ import { api, isMockMode, type AdminUser } from '@/api'
 import { setToken } from './token'
 import { createMockToken, generateMockClerkId } from './mock'
 
+export type CentralRole = 'admin' | 'partner' | 'economi'
+
 interface AuthContextValue {
   user: AdminUser | null
   isAdmin: boolean
-  signIn: () => Promise<AdminUser>
+  isPartner: boolean
+  isEconomi: boolean
+  signIn: (role: CentralRole) => Promise<AdminUser>
   signOut: () => void
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null)
 
+const MOCK_NAMES: Record<CentralRole, { email: string; fullName: string }> = {
+  admin: { email: 'admin@todomovil.com', fullName: 'Admin Central' },
+  partner: { email: 'socio@todomovil.com', fullName: 'Socio 1' },
+  economi: { email: 'economi@todomovil.com', fullName: 'Economía' },
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AdminUser | null>(null)
 
-  const signIn = useCallback(async () => {
+  const signIn = useCallback(async (role: CentralRole) => {
     const clerkId = generateMockClerkId()
-    const token = createMockToken({ clerkId, email: 'admin@todomovil.com', firstName: 'Admin', lastName: 'Central' })
+    const meta = MOCK_NAMES[role]
+    const token = createMockToken({ clerkId, email: meta.email, firstName: meta.fullName, lastName: '' })
     setToken(token)
 
     if (isMockMode) {
-      const admin: AdminUser = { id: clerkId, email: 'admin@todomovil.com', fullName: 'Admin Central', role: 'admin' }
-      setUser(admin)
-      return admin
+      const mockUser: AdminUser = { id: clerkId, email: meta.email, fullName: meta.fullName, role }
+      setUser(mockUser)
+      return mockUser
     }
 
     const me = await api.getMe()
-    if (me.role !== 'admin') throw new Error('No tenés permisos de administrador')
     setUser(me)
     return me
   }, [])
@@ -38,7 +48,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   return (
-    <AuthContext.Provider value={{ user, isAdmin: !!user && user.role === 'admin', signIn, signOut }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        isAdmin: !!user && user.role === 'admin',
+        isPartner: !!user && user.role === 'partner',
+        isEconomi: !!user && user.role === 'economi',
+        signIn,
+        signOut,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   )

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api, type Settlement } from '@/api'
+import { useAuth } from '@/auth/AuthProvider'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { formatMoney, formatDate } from '@/lib/format'
@@ -18,6 +19,7 @@ const FILTERS: { value: '' | 'pending' | 'overdue'; label: string }[] = [
 ]
 
 export default function SettlementsPage() {
+  const { isPartner } = useAuth()
   const [settlements, setSettlements] = useState<Settlement[]>([])
   const [filter, setFilter] = useState<'' | 'pending' | 'overdue'>('')
   const [loading, setLoading] = useState(true)
@@ -79,7 +81,7 @@ export default function SettlementsPage() {
                     {STATUS_LABEL[s.status]}
                   </p>
                 </div>
-                {(s.status === 'pending' || s.status === 'overdue') && (
+                {!isPartner && (s.status === 'pending' || s.status === 'overdue') && (
                   <Button size="sm" onClick={() => handleMarkPaid(s.id)}>
                     Marcar pagada
                   </Button>

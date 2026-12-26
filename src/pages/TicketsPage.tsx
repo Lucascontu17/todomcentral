@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api, type SupportTicket } from '@/api'
+import { useAuth } from '@/auth/AuthProvider'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { formatMoney } from '@/lib/format'
 
 export default function TicketsPage() {
+  const { isPartner } = useAuth()
   const [tickets, setTickets] = useState<SupportTicket[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -52,7 +54,7 @@ export default function TicketsPage() {
                       Comprobante
                     </a>
                   )}
-                  {t.status === 'open' && (
+                  {!isPartner && t.status === 'open' && (
                     <Button size="sm" onClick={() => handleAccredit(t.id)}>
                       Acreditar
                     </Button>

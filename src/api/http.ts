@@ -8,6 +8,11 @@ import type {
   SupportTicket,
   GestoriaRequest,
   NotificationLog,
+  WalletSummary,
+  WalletLotsPage,
+  PayoutRequest,
+  PresignResult,
+  TreasuryStats,
 } from './types'
 import { getToken } from '@/auth/token'
 
@@ -64,4 +69,39 @@ export const httpApi: CentralApi = {
       body: JSON.stringify({ quoteArs }),
     }),
   listNotificationLogs: () => request<NotificationLog[]>('/admin/notification-logs', { headers: headers() }),
+  getWalletSummary: () => request<WalletSummary>('/admin/wallet/summary', { headers: headers() }),
+  listWalletLots: (status, page = 1, limit = 20) => {
+    const params = new URLSearchParams()
+    if (status) params.set('status', status)
+    params.set('page', String(page))
+    params.set('limit', String(limit))
+    return request<WalletLotsPage>(`/admin/wallet/lots?${params.toString()}`, { headers: headers() })
+  },
+  createPayoutRequest: (input) =>
+    request<PayoutRequest>('/admin/wallet/payout-requests', {
+      method: 'POST',
+      headers: headers(true),
+      body: JSON.stringify(input),
+    }),
+  listPayoutRequests: (status) =>
+    request<PayoutRequest[]>(`/admin/treasury/payout-requests${status ? `?status=${status}` : ''}`, { headers: headers() }),
+  payPayoutRequest: (id, input) =>
+    request<PayoutRequest>(`/admin/treasury/payout-requests/${id}/pay`, {
+      method: 'POST',
+      headers: headers(true),
+      body: JSON.stringify(input),
+    }),
+  rejectPayoutRequest: (id, reason) =>
+    request<PayoutRequest>(`/admin/treasury/payout-requests/${id}/reject`, {
+      method: 'POST',
+      headers: headers(true),
+      body: JSON.stringify({ reason }),
+    }),
+  presignUpload: (purpose, contentType) =>
+    request<PresignResult>('/uploads/presign', {
+      method: 'POST',
+      headers: headers(true),
+      body: JSON.stringify({ purpose, contentType }),
+    }),
+  getTreasuryStats: () => request<TreasuryStats>('/admin/treasury/stats', { headers: headers() }),
 }
