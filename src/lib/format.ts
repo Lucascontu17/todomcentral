@@ -1,7 +1,7 @@
-export function formatMoney(value: string | null | undefined, currency = 'ARS'): string {
+export function formatMoney(value: string | number | null | undefined, currency = 'ARS'): string {
   if (value === null || value === undefined) return '—'
-  const num = Number(value)
-  if (!Number.isFinite(num)) return value
+  const num = typeof value === 'number' ? value : Number(value)
+  if (!Number.isFinite(num)) return String(value)
   if (currency === 'USD') return `USD ${num.toLocaleString('en-US', { maximumFractionDigits: 2 })}`
   return `$ ${num.toLocaleString('es-AR', { maximumFractionDigits: 0 })}`
 }

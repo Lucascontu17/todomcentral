@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api, type GestoriaRequest } from '@/api'
+import { useAuth } from '@/auth/AuthProvider'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -8,9 +9,11 @@ import { formatDate } from '@/lib/format'
 function GestoriaRow({
   req,
   onQuote,
+  readOnly,
 }: {
   req: GestoriaRequest
   onQuote: (id: string, quoteArs: string) => Promise<void>
+  readOnly: boolean
 }) {
   const [quote, setQuote] = useState('')
 
@@ -25,7 +28,7 @@ function GestoriaRow({
             </p>
             {req.quoteArs && <p className="text-xs text-muted-foreground">Cotización: ${req.quoteArs}</p>}
           </div>
-          {req.status === 'requested' ? (
+          {req.status === 'requested' && !readOnly ? (
             <div className="flex items-center gap-2">
               <Input
                 value={quote}
@@ -37,6 +40,8 @@ function GestoriaRow({
                 Cotizar
               </Button>
             </div>
+          ) : req.status === 'requested' ? (
+            <span className="text-xs text-muted-foreground">Pendiente de cotización</span>
           ) : (
             <span className="text-xs text-muted-foreground">Enviada por WhatsApp</span>
           )}
@@ -47,6 +52,7 @@ function GestoriaRow({
 }
 
 export default function GestoriaPage() {
+  const { isPartner } = useAuth()
   const [requests, setRequests] = useState<GestoriaRequest[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -78,7 +84,7 @@ export default function GestoriaPage() {
 
       {!loading &&
         !error &&
-        requests.map((r) => <GestoriaRow key={r.id} req={r} onQuote={handleQuote} />)}
+        requests.map((r) => <GestoriaRow key={r.id} req={r} onQuote={handleQuote} readOnly={isPartner} />)}
     </main>
   )
 }

@@ -5,6 +5,8 @@ import { api, type AdminUser } from '@/api'
 interface AuthContextValue {
   user: AdminUser | null
   isAdmin: boolean
+  isPartner: boolean
+  isEconomi: boolean
   signOut: () => void
 }
 
@@ -32,8 +34,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [clerkSignOut])
 
   const isAdmin = !!user && user.role === 'admin'
+  const isPartner = !!user && user.role === 'partner'
+  const isEconomi = !!user && user.role === 'economi'
 
-  return <AuthContext.Provider value={{ user, isAdmin, signOut }}>{children}</AuthContext.Provider>
+  return (
+    <AuthContext.Provider value={{ user, isAdmin, isPartner, isEconomi, signOut }}>
+      {children}
+    </AuthContext.Provider>
+  )
 }
 
 export function useAuth() {

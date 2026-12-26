@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api, type Report } from '@/api'
+import { useAuth } from '@/auth/AuthProvider'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { formatDate } from '@/lib/format'
@@ -12,6 +13,7 @@ const STATUS_LABEL: Record<Report['status'], string> = {
 }
 
 export default function ReportsPage() {
+  const { isPartner } = useAuth()
   const [reports, setReports] = useState<Report[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -51,7 +53,7 @@ export default function ReportsPage() {
                 Objetivo: {r.targetType} ({r.targetId.slice(0, 8)}…) · {formatDate(r.createdAt)} ·{' '}
                 <span className="font-medium">{STATUS_LABEL[r.status]}</span>
               </p>
-              {r.status === 'open' && (
+              {!isPartner && r.status === 'open' && (
                 <div className="mt-2 flex gap-2">
                   <Button size="sm" onClick={() => handleUpdate(r.id, 'resolved', true)}>
                     Resolver + bloquear

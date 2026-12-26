@@ -8,6 +8,11 @@ import type {
   SupportTicket,
   GestoriaRequest,
   NotificationLog,
+  WalletSummary,
+  WalletLotsPage,
+  PayoutRequest,
+  PresignResult,
+  TreasuryStats,
 } from './types'
 
 const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3000'
@@ -66,4 +71,23 @@ export const httpApi: CentralApi = {
   quoteGestoria: (id, quoteArs) =>
     request<GestoriaRequest>(`/admin/gestoria/${id}/quote`, { method: 'POST', body: { quoteArs } }),
   listNotificationLogs: () => request<NotificationLog[]>('/admin/notification-logs'),
+  getWalletSummary: () => request<WalletSummary>('/admin/wallet/summary'),
+  listWalletLots: (status, page = 1, limit = 20) => {
+    const params = new URLSearchParams()
+    if (status) params.set('status', status)
+    params.set('page', String(page))
+    params.set('limit', String(limit))
+    return request<WalletLotsPage>(`/admin/wallet/lots?${params.toString()}`)
+  },
+  createPayoutRequest: (input) =>
+    request<PayoutRequest>('/admin/wallet/payout-requests', { method: 'POST', body: input }),
+  listPayoutRequests: (status) =>
+    request<PayoutRequest[]>(`/admin/treasury/payout-requests${status ? `?status=${status}` : ''}`),
+  payPayoutRequest: (id, input) =>
+    request<PayoutRequest>(`/admin/treasury/payout-requests/${id}/pay`, { method: 'POST', body: input }),
+  rejectPayoutRequest: (id, reason) =>
+    request<PayoutRequest>(`/admin/treasury/payout-requests/${id}/reject`, { method: 'POST', body: { reason } }),
+  presignUpload: (purpose, contentType) =>
+    request<PresignResult>('/uploads/presign', { method: 'POST', body: { purpose, contentType } }),
+  getTreasuryStats: () => request<TreasuryStats>('/admin/treasury/stats'),
 }
