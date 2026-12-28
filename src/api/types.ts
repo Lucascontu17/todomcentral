@@ -29,6 +29,7 @@ export interface Settlement {
   ownerUserId: string
   period: string
   totalCommissionArs: string
+  bookingCount: number
   status: 'pending' | 'paid' | 'overdue' | 'blocked'
   dueDate: string
   paidAt: string | null
@@ -120,6 +121,7 @@ export interface PresignResult {
 
 export interface TreasuryStats {
   currency: string
+  total_bookings: number
   total_gross_ars: number
   total_fees_ars: number
   total_net_ars: number

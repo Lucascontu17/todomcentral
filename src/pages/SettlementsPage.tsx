@@ -77,7 +77,7 @@ export default function SettlementsPage() {
                     {s.period} · {s.ownerUserId.slice(0, 8)}…
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    Comisión: {formatMoney(s.totalCommissionArs)} · Vence: {formatDate(s.dueDate)} ·{' '}
+                    Comisión: {formatMoney(s.totalCommissionArs)} · {s.bookingCount} reservas · Vence: {formatDate(s.dueDate)} ·{' '}
                     {STATUS_LABEL[s.status]}
                   </p>
                 </div>
