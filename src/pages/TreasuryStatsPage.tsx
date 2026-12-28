@@ -14,6 +14,17 @@ function Kpi({ label, value }: { label: string; value: number }) {
   )
 }
 
+function CountKpi({ label, value }: { label: string; value: number }) {
+  return (
+    <Card>
+      <CardContent className="py-4">
+        <p className="text-sm text-muted-foreground">{label}</p>
+        <p className="mt-1 text-2xl font-bold">{value.toLocaleString('es-AR')}</p>
+      </CardContent>
+    </Card>
+  )
+}
+
 export default function TreasuryStatsPage() {
   const [stats, setStats] = useState<TreasuryStats | null>(null)
   const [loading, setLoading] = useState(true)
@@ -40,6 +51,7 @@ export default function TreasuryStatsPage() {
 
       {!loading && !error && stats && (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          <CountKpi label="Reservas tomadas en la plataforma" value={stats.total_bookings} />
           <Kpi label="Total bruto cobrado" value={stats.total_gross_ars} />
           <Kpi label="Comisiones Mercado Pago" value={stats.total_fees_ars} />
           <Kpi label="Total neto" value={stats.total_net_ars} />

@@ -28,8 +28,8 @@ let mockReports: Report[] = [
 ]
 
 let mockSettlements: Settlement[] = [
-  { id: 'st1', ownerUserId: 'u4', period: '2026-11', totalCommissionArs: '2500', status: 'overdue', dueDate: '2026-12-07', paidAt: null },
-  { id: 'st2', ownerUserId: 'u5', period: '2026-12', totalCommissionArs: '1500', status: 'pending', dueDate: '2027-01-07', paidAt: null },
+  { id: 'st1', ownerUserId: 'u4', period: '2026-11', totalCommissionArs: '2500', bookingCount: 5, status: 'overdue', dueDate: '2026-12-07', paidAt: null },
+  { id: 'st2', ownerUserId: 'u5', period: '2026-12', totalCommissionArs: '1500', bookingCount: 3, status: 'pending', dueDate: '2027-01-07', paidAt: null },
 ]
 
 let mockTickets: SupportTicket[] = [
@@ -177,6 +177,7 @@ export const mockApi: CentralApi = {
   async getTreasuryStats(): Promise<TreasuryStats> {
     return {
       currency: 'ARS',
+      total_bookings: 47,
       total_gross_ars: 15000000,
       total_fees_ars: 270435,
       total_net_ars: 14729565,
