@@ -20,6 +20,7 @@ let mockSettings: PlatformSetting[] = [
   { id: 's2', key: 'early_close_refund_pct', value: '10', description: '% reembolsado al cerrar anticipado' },
   { id: 's3', key: 'settlement_grace_days', value: '7', description: 'Días de gracia para liquidación' },
   { id: 's4', key: 'bus_commission_fixed_ars', value: '500', description: 'Comisión fija por reserva de micro' },
+  { id: 's5', key: 'bus_turnaround_minutes', value: '30', description: 'Minutos mínimos de colchón entre reservas de micro' },
 ]
 
 let mockReports: Report[] = [
